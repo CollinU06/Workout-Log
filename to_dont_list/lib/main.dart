@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:to_dont_list/objects/player.dart';
 import 'package:to_dont_list/objects/team.dart';
+import 'package:to_dont_list/widgets/player_table.dart';
 import 'package:to_dont_list/widgets/player_tile.dart';
 import 'package:to_dont_list/widgets/to_do_dialog.dart';
 
@@ -24,6 +25,7 @@ class _ToDoListState extends State<ToDoList> {
   // State class for the ToDoList widget
   final List<Player> players = [];
   bool showConfirmedOnly = false;
+  bool showTable = false;
   final Team redTeam = Team(name: 'Red', color: Colors.red);
   final Team blueTeam = Team(name: 'Blue', color: Colors.blue);
 
@@ -110,24 +112,33 @@ class _ToDoListState extends State<ToDoList> {
                     showConfirmedOnly ? 'Show all' : 'Confirmed only',
                   ),
                 ),
+                TextButton(
+                  onPressed: () => setState(() => showTable = !showTable),
+                  child: const Text('Teams'),
+                ),
               ],
             ),
           ),
           Text(
             '${redTeam.name}: ${redTeam.players.length}   ${blueTeam.name}: ${blueTeam.players.length}',
           ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              children: visiblePlayers.map((player) {
-                return PlayerTile(
-                  player: player,
-                  onToggle: () => _togglePlayer(player),
-                  onRemove: () => _removePlayer(player),
-                );
-              }).toList(),
+          if (showTable)
+            Expanded(
+              child: PlayerTable(teams: [redTeam, blueTeam]),
             ),
-          ),
+          if (!showTable)
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                children: visiblePlayers.map((player) {
+                  return PlayerTile(
+                    player: player,
+                    onToggle: () => _togglePlayer(player),
+                    onRemove: () => _removePlayer(player),
+                  );
+                }).toList(),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Align(
