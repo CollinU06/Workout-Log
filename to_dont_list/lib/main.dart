@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:to_dont_list/objects/player.dart';
+import 'package:to_dont_list/objects/team.dart';
 import 'package:to_dont_list/widgets/player_tile.dart';
 import 'package:to_dont_list/widgets/to_do_dialog.dart';
 
@@ -23,6 +24,8 @@ class _ToDoListState extends State<ToDoList> {
   // State class for the ToDoList widget
   final List<Player> players = [];
   bool showConfirmedOnly = false;
+  final Team redTeam = Team(name: 'Red', color: Colors.red);
+  final Team blueTeam = Team(name: 'Blue', color: Colors.blue);
 
   void _handleNewPlayer(
     // Callback function to handle adding a new player
@@ -48,6 +51,8 @@ class _ToDoListState extends State<ToDoList> {
     // Callback function to remove a player from the list
     setState(() {
       players.remove(player);
+      redTeam.players.remove(player);
+      blueTeam.players.remove(player);
     });
   }
 
@@ -55,6 +60,26 @@ class _ToDoListState extends State<ToDoList> {
     // Callback function to toggle the filter for showing only confirmed players
     setState(() {
       showConfirmedOnly = !showConfirmedOnly;
+    });
+  }
+
+  void _splitTeams() {
+    // Callback function to split the confirmed players into two teams
+    setState(() {
+      redTeam.players.clear();
+      blueTeam.players.clear();
+
+      final confirmedPlayers =
+          players.where((player) => player.confirmed).toList();
+      confirmedPlayers.shuffle();
+
+      for (int i = 0; i < confirmedPlayers.length; i++) {
+        if (i % 2 == 0) {
+          redTeam.players.add(confirmedPlayers[i]);
+        } else {
+          blueTeam.players.add(confirmedPlayers[i]);
+        }
+      }
     });
   }
 
@@ -88,6 +113,9 @@ class _ToDoListState extends State<ToDoList> {
               ],
             ),
           ),
+          Text(
+            '${redTeam.name}: ${redTeam.players.length}   ${blueTeam.name}: ${blueTeam.players.length}',
+          ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 8),
@@ -98,6 +126,17 @@ class _ToDoListState extends State<ToDoList> {
                   onRemove: () => _removePlayer(player),
                 );
               }).toList(),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: ElevatedButton.icon(
+                onPressed: _splitTeams,
+                icon: const Icon(Icons.shuffle),
+                label: const Text('Split teams'),
+              ),
             ),
           ),
         ],
