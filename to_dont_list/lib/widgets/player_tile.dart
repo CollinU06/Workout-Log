@@ -15,18 +15,21 @@ class PlayerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      leading: Icon(
-        player.confirmed ? Icons.check_circle : Icons.radio_button_unchecked,
-        color: player.confirmed ? Colors.green : Colors.grey,
-      ),
-      title: Text(player.name),
-      subtitle: Text(player.confirmed ? 'Confirmed' : 'Not confirmed'),
-      onTap: onToggle,
-      trailing: IconButton(
-        tooltip: 'Remove ${player.name}',
-        icon: const Icon(Icons.delete_outline),
-        onPressed: onRemove,
+    // Card gets its rounded border from the theme in theme.dart
+    return Card(
+      child: ListTile(
+        leading: Icon(
+          player.confirmed ? Icons.check_circle : Icons.radio_button_unchecked,
+          color: player.confirmed ? Colors.green : Colors.grey,
+        ),
+        title: Text(player.name),
+        subtitle: Text(player.confirmed ? 'Confirmed' : 'Not confirmed'),
+        onTap: onToggle,
+        trailing: IconButton(
+          tooltip: 'Remove ${player.name}',
+          icon: const Icon(Icons.delete_outline),
+          onPressed: onRemove,
+        ),
       ),
     );
   }

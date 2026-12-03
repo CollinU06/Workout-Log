@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:to_dont_list/objects/player.dart';
 import 'package:to_dont_list/objects/team.dart';
+import 'package:to_dont_list/theme.dart';
 import 'package:to_dont_list/widgets/player_table.dart';
 import 'package:to_dont_list/widgets/player_tile.dart';
 import 'package:to_dont_list/widgets/to_do_dialog.dart';
 
 void main() {
-  runApp(const MaterialApp(
+  runApp(MaterialApp(
     title: 'Pickup Roster',
-    home: ToDoList(),
+    theme: buildRosterTheme(),
+    home: const ToDoList(),
   )); // MateriaApp
 }
 
@@ -26,8 +28,8 @@ class _ToDoListState extends State<ToDoList> {
   final List<Player> players = [];
   bool showConfirmedOnly = false;
   bool showTable = false;
-  final Team redTeam = Team(name: 'Red', color: Colors.red);
-  final Team blueTeam = Team(name: 'Blue', color: Colors.blue);
+  final Team redTeam = Team(name: 'Red', color: RosterColors.red);
+  final Team blueTeam = Team(name: 'Blue', color: RosterColors.blue);
 
   void _handleNewPlayer(
     // Callback function to handle adding a new player
@@ -94,7 +96,17 @@ class _ToDoListState extends State<ToDoList> {
         : players;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Pickup Roster')),
+      appBar: AppBar(
+        title: const Text('Pickup Roster'),
+        actions: [
+          TextButton.icon(
+            onPressed: () => setState(() => showTable = !showTable),
+            icon: const Icon(Icons.groups),
+            label: const Text('Teams'),
+            style: TextButton.styleFrom(foregroundColor: Colors.white),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Padding(
@@ -112,15 +124,41 @@ class _ToDoListState extends State<ToDoList> {
                     showConfirmedOnly ? 'Show all' : 'Confirmed only',
                   ),
                 ),
-                TextButton(
-                  onPressed: () => setState(() => showTable = !showTable),
-                  child: const Text('Teams'),
-                ),
               ],
             ),
           ),
-          Text(
-            '${redTeam.name}: ${redTeam.players.length}   ${blueTeam.name}: ${blueTeam.players.length}',
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Text(
+                  '${redTeam.name}: ${redTeam.players.length}',
+                  style: TextStyle(
+                    color: redTeam.color,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: ElevatedButton.icon(
+                      onPressed: _splitTeams,
+                      icon: const Icon(Icons.shuffle),
+                      label: const Text('Split teams'),
+                    ),
+                  ),
+                ),
+                Text(
+                  '${blueTeam.name}: ${blueTeam.players.length}',
+                  style: TextStyle(
+                    color: blueTeam.color,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
           ),
           if (showTable)
             Expanded(
@@ -139,17 +177,6 @@ class _ToDoListState extends State<ToDoList> {
                 }).toList(),
               ),
             ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: ElevatedButton.icon(
-                onPressed: _splitTeams,
-                icon: const Icon(Icons.shuffle),
-                label: const Text('Split teams'),
-              ),
-            ),
-          ),
         ],
       ),
       floatingActionButton: FloatingActionButton(
@@ -162,7 +189,7 @@ class _ToDoListState extends State<ToDoList> {
             ),
           );
         },
-        child: const Icon(Icons.add),
+        child: const Icon(Icons.person_add),
       ),
     );
   }
